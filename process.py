@@ -9,14 +9,29 @@ import joblib
 SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 # STOCK_EXCHANGE_DATA_PATH = "data/Stock Exchange Data/indexData.csv" # not being used currently
 
-NAME = "SP_20_AAL_pc" # processed data name
-TRAIN_SPLIT = 0.8 # train percent
-WINDOW_SIZE = 20 # number of sequential days in a sample
+
+
+# yea so essentially just mess around with the below parameters to create the processed data of your dreams
+# NAME is the name of the dataset output. Goes to processed/{NAME}/
+# 3 files are produced, train.npz, test.npz, scaler.pkl, train/test is for training, scaler is for processing more data if needed
+# TRAIN_SPLIT is train/test split
+# WINDOW_SIZE is the number of previous days the model is looking at
+# LABEL is the label column
+# BASE_FEATURES is the features we care about, becuase we probably dont want them all
+# ADDITIONAL_FEATURES is the new features we want to add, like a moving average or percente change
+# STOCKS is the stocks we're looking at in the data
+# I figured we either want to predict either 1. a specific stock 2. group of stocks 3. all stocks
+
+
+
+NAME = "SP_20_AAL_pc"
+TRAIN_SPLIT = 0.8
+WINDOW_SIZE = 20
 LABEL = "pc"
-BASE_FEATURES = [] # choose feature set (open, high, low, close, volume)
-# BASE_FEATURES = ["open", "high", "low", "close", "volume"] # choose feature set (open, high, low, close, volume)
+BASE_FEATURES = [] # (open, high, low, close, volume)
+# BASE_FEATURES = ["open", "high", "low", "close", "volume"] # (open, high, low, close, volume)
 ADDITIONAL_FEATURES = ["pc"] # choose additional computed features (ma5, pc)
-STOCKS = ["AAL"] # choose what stocks in samples (all, something from Name column eg "AAL", some combination)
+STOCKS = ["AAL"] # (all, something from Name column eg "AAL", some combination)
 
 
 
