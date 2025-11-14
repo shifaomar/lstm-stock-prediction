@@ -107,6 +107,8 @@ def main():
     y_test_final = np.concatenate(y_test_all, axis=0)
 
     # save to file
+    os.makedirs(f"processed/{NAME}", exist_ok=True)
+
     np.savez_compressed(
         f"processed/{NAME}/train.npz",
         X=x_train_final, 
