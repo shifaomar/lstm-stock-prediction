@@ -107,7 +107,8 @@ def main():
     joblib.dump(scaler, f"processed/{NAME}/scaler.pkl")
 
     # for verifying output
-    make_csvs(train_dfs, test_dfs, scaler)
+    # make_csvs(train_dfs, test_dfs, scaler)
+
 
 
 # function to add additional features to df
@@ -152,10 +153,6 @@ def create_sequences(df):
 
 
 
-
-
-
-
 # this is for verifying output
 def make_csvs(train_dfs, test_dfs, scaler):
     # loop over data again
@@ -186,7 +183,6 @@ def make_csvs(train_dfs, test_dfs, scaler):
 
 
 
-
 # also for verifying output
 def create_sequences_flat(df):
     data = df.values # purportedly faster
@@ -213,6 +209,7 @@ def create_sequences_flat(df):
     cols.append(f"label")
 
     return pd.DataFrame(windows, columns=cols)
+
 
 
 if __name__ == "__main__":
