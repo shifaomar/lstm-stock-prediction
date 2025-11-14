@@ -27,10 +27,10 @@ SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 NAME = "SP_20_AAL_pc"
 TRAIN_SPLIT = 0.8
 WINDOW_SIZE = 20
-LABEL = "pc"
+LABEL = "lr"
 BASE_FEATURES = [] # (open, high, low, close, volume)
 # BASE_FEATURES = ["open", "high", "low", "close", "volume"] # (open, high, low, close, volume)
-ADDITIONAL_FEATURES = ["pc"] # choose additional computed features (ma5, pc)
+ADDITIONAL_FEATURES = ["lr"] # choose additional computed features (ma5, lr)
 STOCKS = ["AAL"] # (all, something from Name column eg "AAL", some combination)
 
 
@@ -131,10 +131,15 @@ def add_features(df):
     # 5-day moving average
     if "ma5" in ADDITIONAL_FEATURES:
         df["ma5"] = df["close"].rolling(window=5).mean()
+        # 5 day moving average could be helpful maybe
 
-    # percent change (increase/decrease)
-    if "pc" in ADDITIONAL_FEATURES:
-        df["pc"] = df["close"].pct_change()
+    # log return
+    if "lr" in ADDITIONAL_FEATURES:
+        df["lr"] = np.log(df["close"] / df["close"].shift(1))
+        # basically, if we're training this thing on multiple stocks at once, the difference in stock value could
+        # frick us over. so this changes it from absolute value to the increase/decrease, so its more comparable
+        # across stocks. Originally this was the percent increase/decrease, but thats assymetrical becuase
+        # 2->3 is 50%, while 3->2 is -33%, which can be bad. This is symmetric
 
     # remove na values
     # this assumes na values are at start of sequence, as with ma5 and pc
