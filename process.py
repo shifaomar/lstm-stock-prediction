@@ -1,0 +1,219 @@
+import os
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import MinMaxScaler
+import joblib
+
+
+
+SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
+# STOCK_EXCHANGE_DATA_PATH = "data/Stock Exchange Data/indexData.csv" # not being used currently
+
+NAME = "SP_20_AAL_pc" # processed data name
+TRAIN_SPLIT = 0.8 # train percent
+WINDOW_SIZE = 20 # number of sequential days in a sample
+LABEL = "pc"
+BASE_FEATURES = [] # choose feature set (open, high, low, close, volume)
+# BASE_FEATURES = ["open", "high", "low", "close", "volume"] # choose feature set (open, high, low, close, volume)
+ADDITIONAL_FEATURES = ["pc"] # choose additional computed features (ma5, pc)
+STOCKS = ["AAL"] # choose what stocks in samples (all, something from Name column eg "AAL", some combination)
+
+
+
+def main():
+
+    # get raw data
+    data = pd.read_csv(SP_500_DATA_PATH)
+
+    # convert date to datetime
+    # sort by data/name (looks like its already ordered but just in case)
+    data['date'] = pd.to_datetime(data['date'])
+    data = data.sort_values(['Name', 'date'])
+
+    # remove any stocks not in STOCKS
+    if "all" not in STOCKS:
+        data = data[data["Name"].isin(STOCKS)]
+
+    # combine all features
+    all_features = []
+    all_features += BASE_FEATURES
+    all_features += ADDITIONAL_FEATURES
+
+    # add features and test/train split by stock
+    grouped = data.groupby("Name")
+    train_dfs = []
+    test_dfs = []
+    
+    for name, group in grouped:
+        # compute additional features
+        group = add_features(group)
+
+        # drop unselected features
+        gdf = group[all_features].copy()
+
+        # split train/test
+        train_len = int(len(gdf) * TRAIN_SPLIT)
+        train_df = gdf.iloc[:train_len]
+        test_df = gdf.iloc[train_len:]
+
+        train_dfs.append(train_df)
+        test_dfs.append(test_df)
+
+    # temporarily combine all train dfs to fit MinMaxScaler
+    combined_train = pd.concat(train_dfs, ignore_index=True)
+    scaler = MinMaxScaler(feature_range=(0, 1))
+    scaler.fit(combined_train)
+
+    # loop over data again
+    x_train_all = []
+    y_train_all = []
+    x_test_all = []
+    y_test_all = []
+
+    for train_df, test_df in zip(train_dfs, test_dfs):
+
+        # scale dfs, then make sequence samples
+        if len(train_df) > WINDOW_SIZE:
+            train_scaled = pd.DataFrame(scaler.transform(train_df), columns=train_df.columns)
+            x_train, y_train = create_sequences(train_scaled)
+            x_train_all.append(x_train)
+            y_train_all.append(y_train)
+
+        if len(test_df) > WINDOW_SIZE:
+            test_scaled = pd.DataFrame(scaler.transform(test_df), columns=test_df.columns)
+            x_test, y_test = create_sequences(test_scaled)
+            x_test_all.append(x_test)
+            y_test_all.append(y_test)
+
+    # concatenate into final arrays
+    x_train_final = np.concatenate(x_train_all, axis=0)
+    y_train_final = np.concatenate(y_train_all, axis=0)
+    x_test_final = np.concatenate(x_test_all, axis=0)
+    y_test_final = np.concatenate(y_test_all, axis=0)
+
+    # save to file
+    np.savez_compressed(
+        f"processed/{NAME}/train.npz",
+        X=x_train_final, 
+        y=y_train_final
+    )
+
+    np.savez_compressed(
+        f"processed/{NAME}/test.npz",
+        X=x_test_final, 
+        y=y_test_final
+    )
+
+    joblib.dump(scaler, f"processed/{NAME}/scaler.pkl")
+
+    # for verifying output
+    make_csvs(train_dfs, test_dfs, scaler)
+
+
+# function to add additional features to df
+def add_features(df):
+    # 5-day moving average
+    if "ma5" in ADDITIONAL_FEATURES:
+        df["ma5"] = df["close"].rolling(window=5).mean()
+
+    # percent change (increase/decrease)
+    if "pc" in ADDITIONAL_FEATURES:
+        df["pc"] = df["close"].pct_change()
+
+    # remove na values
+    # this assumes na values are at start of sequence, as with ma5 and pc
+    # if an additional feature creates na values throughout the sequence, a different method of handling them is required
+    df = df.dropna()
+
+    return df
+
+
+
+# function to create samples from df
+def create_sequences(df):
+    data = df.values
+    label_idx = df.columns.get_loc(LABEL)
+
+    x = []
+    y = []
+
+    # number of full windows: stop at len(df) - WINDOW_SIZE - 1
+    for i in range(len(df) - WINDOW_SIZE):
+        # num points in the window
+        window = data[i : i + WINDOW_SIZE]
+
+        # label
+        label = data[i + WINDOW_SIZE][label_idx]
+
+        x.append(window)
+        y.append(label)
+
+    return np.array(x), np.array(y)
+
+
+
+
+
+
+
+# this is for verifying output
+def make_csvs(train_dfs, test_dfs, scaler):
+    # loop over data again
+    train_sequences = []
+    test_sequences = []
+
+    for train_df, test_df in zip(train_dfs, test_dfs):
+
+        # scale dfs, then make sequence samples
+        if len(train_df) > WINDOW_SIZE:
+            train_scaled = pd.DataFrame(scaler.transform(train_df), columns=train_df.columns)
+            train_sequence = create_sequences_flat(train_scaled)
+            train_sequences.append(train_sequence)
+
+        if len(test_df) > WINDOW_SIZE:
+            test_scaled = pd.DataFrame(scaler.transform(test_df), columns=test_df.columns)
+            test_sequence = create_sequences_flat(test_scaled)
+            test_sequences.append(test_sequence)
+
+    # combine into overall train/test data
+    train_data = pd.concat(train_sequences, ignore_index=True)
+    test_data = pd.concat(test_sequences, ignore_index=True)
+
+    # write all data to files
+    os.makedirs(f"processed/{NAME}", exist_ok=True)
+    train_data.to_csv(f"processed/{NAME}/train.csv", index=False)
+    test_data.to_csv(f"processed/{NAME}/test.csv", index=False)
+
+
+
+
+# also for verifying output
+def create_sequences_flat(df):
+    data = df.values # purportedly faster
+    label_idx = df.columns.get_loc(LABEL)
+    windows = []
+
+    # loop over all windows and create a flat row
+    for i in range(len(df) - WINDOW_SIZE):
+        # get slices from df and flatten them
+        window = data[i:i + WINDOW_SIZE]
+        window_flat = window.flatten().tolist()
+
+        # add label to window
+        label_value = data[i + WINDOW_SIZE][label_idx]
+        window_flat.append(label_value)
+
+        windows.append(window_flat)
+
+    # make column names
+    cols = []
+    for w in range(WINDOW_SIZE):
+        for c in range(len(df.columns)):
+            cols.append(f"feature_{w}_{c}")
+    cols.append(f"label")
+
+    return pd.DataFrame(windows, columns=cols)
+
+
+if __name__ == "__main__":
+    main()
