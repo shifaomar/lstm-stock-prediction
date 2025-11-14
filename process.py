@@ -12,16 +12,20 @@ SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 
 
 
-# yea so essentially just mess around with the below parameters to create the processed data of your dreams
-# NAME is the name of the dataset output. Goes to processed/{NAME}/
+# yea so essentially just mess around with the cli parameters to create the processed data of your dreams
+# --name is the name of the dataset output. Goes to processed/{NAME}/
 # 3 files are produced, train.npz, test.npz, scaler.pkl, train/test is for training, scaler is for processing more data if needed
-# TRAIN_SPLIT is train/test split
-# WINDOW_SIZE is the number of previous days the model is looking at
-# LABEL is the label column
-# BASE_FEATURES is the features we care about, becuase we probably dont want them all
-# ADDITIONAL_FEATURES is the new features we want to add, like a moving average or percente change
-# STOCKS is the stocks we're looking at in the data
+# --train_split is train/test split
+# --window_size is the number of previous days the model is looking at
+# --label is the label column
+# --base_features is the features we care about, becuase we probably dont want them all
+# --additional_features is the new features we want to add, like a moving average or percente change
+# --stocks is the stocks we're looking at in the data
 # I figured we either want to predict either 1. a specific stock 2. group of stocks 3. all stocks
+
+# exampels:
+# python process.py --name test1 --train_split 0.8 --window_size 30 --label close --base_features open high low close --additional_features close --stocks all
+# python process.py --name test2 --train_split 0.8 --window_size 30 --label lr --additional_features lr --stocks AAL --csvs
 
 
 
@@ -29,9 +33,6 @@ BASE_FEATURES = ["open", "high", "low", "close", "volume"]
 ADDITIONAL_FEATURES = ["ma5", "lr"]
 
 
-
-# example:
-# python process.py --name test --train_split 0.8 --window_size 30 --label lr --additional_features lr --stocks AAL --csvs
 
 def main():
     args = parse_args()
