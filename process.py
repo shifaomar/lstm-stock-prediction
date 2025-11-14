@@ -22,6 +22,8 @@ SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 # STOCKS is the stocks we're looking at in the data
 # I figured we either want to predict either 1. a specific stock 2. group of stocks 3. all stocks
 
+# should probably change it to CLI eventually
+
 
 
 NAME = "SP_20_AAL_pc"
