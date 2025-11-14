@@ -1,6 +1,7 @@
 import os
 import numpy as np
 import pandas as pd
+import argparse
 from sklearn.preprocessing import MinMaxScaler
 import joblib
 
@@ -22,22 +23,40 @@ SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 # STOCKS is the stocks we're looking at in the data
 # I figured we either want to predict either 1. a specific stock 2. group of stocks 3. all stocks
 
-# should probably change it to CLI eventually
+
+
+BASE_FEATURES = ["open", "high", "low", "close", "volume"]
+ADDITIONAL_FEATURES = ["ma5", "lr"]
 
 
 
-NAME = "SP_20_AAL_pc"
-TRAIN_SPLIT = 0.8
-WINDOW_SIZE = 20
-LABEL = "lr"
-BASE_FEATURES = [] # (open, high, low, close, volume)
-# BASE_FEATURES = ["open", "high", "low", "close", "volume"] # (open, high, low, close, volume)
-ADDITIONAL_FEATURES = ["lr"] # choose additional computed features (ma5, lr)
-STOCKS = ["AAL"] # (all, something from Name column eg "AAL", some combination)
-
-
+# example:
+# python process.py --name test --train_split 0.8 --window_size 30 --label lr --additional_features lr --stocks AAL --csvs
 
 def main():
+    args = parse_args()
+    run(name=args.name, train_split=args.train_split, window_size=args.window_size, label=args.label,
+        base_features=args.base_features, additional_features=args.additional_features, stocks=args.stocks, csvs=args.csvs)
+
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--name", type=str, required=True, help="Processed data name")
+    parser.add_argument("--train_split", type=float, default=0.8, help="Train/Test split")
+    parser.add_argument("--window_size", type=int, default=30, help="Sliding window size")
+    parser.add_argument("--label", type=str, default="close", help="Target label")
+    parser.add_argument("--base_features", nargs="*", default=[], help=f"Base features ({BASE_FEATURES})")
+    parser.add_argument("--additional_features", nargs="*", default=[], help=f"Additional computed features ({ADDITIONAL_FEATURES})")
+    parser.add_argument("--stocks", nargs="+", default=["all"], help="Stock tickers to include (e.g., AAL, MSFT, all)")
+    parser.add_argument("--csvs", action="store_true", help="If provided, makes additional csvs for verification")
+
+    return parser.parse_args()
+
+
+
+def run(name, train_split, window_size, label, base_features, additional_features, stocks, csvs=False):
 
     # get raw data
     data = pd.read_csv(SP_500_DATA_PATH)
@@ -47,29 +66,29 @@ def main():
     data['date'] = pd.to_datetime(data['date'])
     data = data.sort_values(['Name', 'date'])
 
-    # remove any stocks not in STOCKS
-    if "all" not in STOCKS:
-        data = data[data["Name"].isin(STOCKS)]
+    # remove any stocks not in stocks
+    if "all" not in stocks:
+        data = data[data["Name"].isin(stocks)]
 
     # combine all features
     all_features = []
-    all_features += BASE_FEATURES
-    all_features += ADDITIONAL_FEATURES
+    all_features += base_features
+    all_features += additional_features
 
     # add features and test/train split by stock
     grouped = data.groupby("Name")
     train_dfs = []
     test_dfs = []
     
-    for name, group in grouped:
+    for group_name, group in grouped:
         # compute additional features
-        group = add_features(group)
+        group = add_features(df=group, additional_features=additional_features)
 
         # drop unselected features
         gdf = group[all_features].copy()
 
         # split train/test
-        train_len = int(len(gdf) * TRAIN_SPLIT)
+        train_len = int(len(gdf) * train_split)
         train_df = gdf.iloc[:train_len]
         test_df = gdf.iloc[train_len:]
 
@@ -90,15 +109,15 @@ def main():
     for train_df, test_df in zip(train_dfs, test_dfs):
 
         # scale dfs, then make sequence samples
-        if len(train_df) > WINDOW_SIZE:
+        if len(train_df) > window_size:
             train_scaled = pd.DataFrame(scaler.transform(train_df), columns=train_df.columns)
-            x_train, y_train = create_sequences(train_scaled)
+            x_train, y_train = create_sequences(df=train_scaled, window_size=window_size, label=label)
             x_train_all.append(x_train)
             y_train_all.append(y_train)
 
-        if len(test_df) > WINDOW_SIZE:
+        if len(test_df) > window_size:
             test_scaled = pd.DataFrame(scaler.transform(test_df), columns=test_df.columns)
-            x_test, y_test = create_sequences(test_scaled)
+            x_test, y_test = create_sequences(df=test_scaled, window_size=window_size, label=label)
             x_test_all.append(x_test)
             y_test_all.append(y_test)
 
@@ -109,36 +128,26 @@ def main():
     y_test_final = np.concatenate(y_test_all, axis=0)
 
     # save to file
-    os.makedirs(f"processed/{NAME}", exist_ok=True)
-
-    np.savez_compressed(
-        f"processed/{NAME}/train.npz",
-        X=x_train_final, 
-        y=y_train_final
-    )
-
-    np.savez_compressed(
-        f"processed/{NAME}/test.npz",
-        X=x_test_final, 
-        y=y_test_final
-    )
-
-    joblib.dump(scaler, f"processed/{NAME}/scaler.pkl")
+    os.makedirs(f"processed/{name}", exist_ok=True)
+    np.savez_compressed(f"processed/{name}/train.npz", X=x_train_final, y=y_train_final)
+    np.savez_compressed(f"processed/{name}/test.npz", X=x_test_final, y=y_test_final)
+    joblib.dump(scaler, f"processed/{name}/scaler.pkl")
 
     # for verifying output
-    # make_csvs(train_dfs, test_dfs, scaler)
+    if csvs:
+        make_csvs(train_dfs=train_dfs, test_dfs=test_dfs, scaler=scaler, name=name, window_size=window_size, label=label)
 
 
 
 # function to add additional features to df
-def add_features(df):
+def add_features(df, additional_features):
     # 5-day moving average
-    if "ma5" in ADDITIONAL_FEATURES:
+    if "ma5" in additional_features:
         df["ma5"] = df["close"].rolling(window=5).mean()
         # 5 day moving average could be helpful maybe
 
     # log return
-    if "lr" in ADDITIONAL_FEATURES:
+    if "lr" in additional_features:
         df["lr"] = np.log(df["close"] / df["close"].shift(1))
         # basically, if we're training this thing on multiple stocks at once, the difference in stock value could
         # frick us over. so this changes it from absolute value to the increase/decrease, so its more comparable
@@ -155,20 +164,20 @@ def add_features(df):
 
 
 # function to create samples from df
-def create_sequences(df):
+def create_sequences(df, window_size, label):
     data = df.values
-    label_idx = df.columns.get_loc(LABEL)
+    label_idx = df.columns.get_loc(label)
 
     x = []
     y = []
 
-    # number of full windows: stop at len(df) - WINDOW_SIZE - 1
-    for i in range(len(df) - WINDOW_SIZE):
+    # number of full windows: stop at len(df) - window_size - 1
+    for i in range(len(df) - window_size):
         # num points in the window
-        window = data[i : i + WINDOW_SIZE]
+        window = data[i : i + window_size]
 
         # label
-        label = data[i + WINDOW_SIZE][label_idx]
+        label = data[i + window_size][label_idx]
 
         x.append(window)
         y.append(label)
@@ -178,7 +187,7 @@ def create_sequences(df):
 
 
 # this is for verifying output
-def make_csvs(train_dfs, test_dfs, scaler):
+def make_csvs(train_dfs, test_dfs, scaler, name, window_size, label):
     # loop over data again
     train_sequences = []
     test_sequences = []
@@ -186,14 +195,14 @@ def make_csvs(train_dfs, test_dfs, scaler):
     for train_df, test_df in zip(train_dfs, test_dfs):
 
         # scale dfs, then make sequence samples
-        if len(train_df) > WINDOW_SIZE:
+        if len(train_df) > window_size:
             train_scaled = pd.DataFrame(scaler.transform(train_df), columns=train_df.columns)
-            train_sequence = create_sequences_flat(train_scaled)
+            train_sequence = create_sequences_flat(df=train_scaled, window_size=window_size, label=label)
             train_sequences.append(train_sequence)
 
-        if len(test_df) > WINDOW_SIZE:
+        if len(test_df) > window_size:
             test_scaled = pd.DataFrame(scaler.transform(test_df), columns=test_df.columns)
-            test_sequence = create_sequences_flat(test_scaled)
+            test_sequence = create_sequences_flat(df=test_scaled, window_size=window_size, label=label)
             test_sequences.append(test_sequence)
 
     # combine into overall train/test data
@@ -201,33 +210,33 @@ def make_csvs(train_dfs, test_dfs, scaler):
     test_data = pd.concat(test_sequences, ignore_index=True)
 
     # write all data to files
-    os.makedirs(f"processed/{NAME}", exist_ok=True)
-    train_data.to_csv(f"processed/{NAME}/train.csv", index=False)
-    test_data.to_csv(f"processed/{NAME}/test.csv", index=False)
+    os.makedirs(f"processed/{name}", exist_ok=True)
+    train_data.to_csv(f"processed/{name}/train.csv", index=False)
+    test_data.to_csv(f"processed/{name}/test.csv", index=False)
 
 
 
 # also for verifying output
-def create_sequences_flat(df):
+def create_sequences_flat(df, window_size, label):
     data = df.values # purportedly faster
-    label_idx = df.columns.get_loc(LABEL)
+    label_idx = df.columns.get_loc(label)
     windows = []
 
     # loop over all windows and create a flat row
-    for i in range(len(df) - WINDOW_SIZE):
+    for i in range(len(df) - window_size):
         # get slices from df and flatten them
-        window = data[i:i + WINDOW_SIZE]
+        window = data[i:i + window_size]
         window_flat = window.flatten().tolist()
 
         # add label to window
-        label_value = data[i + WINDOW_SIZE][label_idx]
+        label_value = data[i + window_size][label_idx]
         window_flat.append(label_value)
 
         windows.append(window_flat)
 
     # make column names
     cols = []
-    for w in range(WINDOW_SIZE):
+    for w in range(window_size):
         for c in range(len(df.columns)):
             cols.append(f"feature_{w}_{c}")
     cols.append(f"label")
