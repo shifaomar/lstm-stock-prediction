@@ -117,6 +117,11 @@ def generate_pca_scatter_plot():
 
 
 
+# shows what features are good and what are bad
+# PACF shows how many steps back a feature is relevant
+# points in the blue are irrelevent
+# good features are: close, open, high, low, ma5, high_low_range, rsi14, volatility5, volume
+# these all lose relevance before/around 5, so window_size more than 5 or 6 is pointless
 def generate_acf_pacf_plot():
     data = pd.read_csv(SP_500_DATA_PATH)
     data = data[data["Name"] == "AAPL"].copy()
