@@ -35,7 +35,7 @@ def train_lstm_695():
     print("Processing Data")
     process.run(name="AAPL_695", train_split=0.8, window_size=6,
                 features=["open", "high", "low", "close", "volume", "ma5", "high_low_range", "rsi14", "volatility5"],
-                labels=["open", "high", "low", "close", "volume"], stocks=["AAPL"])
+                labels=["open", "high", "low", "close", "volume"], stock="AAPL")
 
     # load data
     data_train = np.load("processed/AAPL_695/train.npz")
