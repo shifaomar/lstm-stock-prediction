@@ -28,12 +28,13 @@ SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 
 # exampels:
 # python process.py --name test1 --train_split 0.8 --window_size 30 --label close --base_features open high low close --stocks all
-# python process.py --name test2 --train_split 0.8 --window_size 30 --label lr --additional_features lr --stocks AAL --csvs
+# python process.py --name test2 --train_split 0.8 --window_size 30 --label log_return --additional_features log_return --stocks AAL --csvs
 
 
 
 BASE_FEATURES = ["open", "high", "low", "close", "volume"]
-ADDITIONAL_FEATURES = ["ma5", "lr"]
+ADDITIONAL_FEATURES = ["ma5", "ma10", "ma20", "ewma5", "close_diff", "log_return", "close_open_diff",
+                       "volatility5", "volatility10", "high_low_range", "volume_change", "rsi14"]
 
 
 
@@ -146,23 +147,50 @@ def run(name: str, train_split: float, window_size: int, label: str,
 
 # function to add additional features to df
 def add_features(df, additional_features):
-    # 5-day moving average
+    
+    # moving averages
     if "ma5" in additional_features:
-        df["ma5"] = df["close"].rolling(window=5).mean()
-
-    # difference in close from row to row
-    if "cd" in additional_features:
-        df["cd"] = df["close"].diff()
-
-    # log return
-    if "lr" in additional_features:
-        df["lr"] = np.log(df["close"] / df["close"].shift(1))
-        # originally this was the percent increase/decrease, but thats assymetrical becuase
-        # 2->3 is 50%, while 3->2 is -33%, which can be bad. This is symmetric
-
-    # remove na values
-    # this assumes na values are at start of sequence, as with ma5 and pc
-    # if an additional feature creates na values throughout the sequence, a different method of handling them is required
+        df["ma5"] = df["close"].rolling(5).mean()
+    if "ma10" in additional_features:
+        df["ma10"] = df["close"].rolling(10).mean()
+    if "ma20" in additional_features:
+        df["ma20"] = df["close"].rolling(20).mean()
+    if "ewma5" in additional_features:
+        df["ewma5"] = df["close"].ewm(span=5, adjust=False).mean()
+    
+    # differences
+    if "close_diff" in additional_features:
+        df["close_diff"] = df["close"].diff()
+    if "log_return" in additional_features:
+        df["log_return"] = np.log(df["close"] / df["close"].shift(1))
+    if "close_open_diff" in additional_features and "open" in df.columns:
+        df["close_open_diff"] = df["close"] - df["open"]
+    
+    # volatility
+    if "volatility5" in additional_features:
+        df["volatility5"] = df["close"].rolling(5).std()
+    if "volatility10" in additional_features:
+        df["volatility10"] = df["close"].rolling(10).std()
+    
+    # range
+    if "high_low_range" in additional_features:
+        df["high_low_range"] = df["high"] - df["low"]
+    
+    # volume
+    if "volume_change" in additional_features:
+        df["volume_change"] = df["volume"].diff()
+    
+    # momentum
+    if "rsi14" in additional_features:
+        delta = df["close"].diff()
+        gain = delta.clip(lower=0)
+        loss = -delta.clip(upper=0)
+        avg_gain = gain.rolling(14).mean()
+        avg_loss = loss.rolling(14).mean()
+        rs = avg_gain / avg_loss
+        df["rsi14"] = 100 - (100 / (1 + rs))
+    
+    # drop nans from rolling/shift operations
     df = df.dropna()
 
     return df
