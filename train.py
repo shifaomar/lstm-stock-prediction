@@ -33,12 +33,13 @@ def train_lstm_695():
     # process data
     # could add a check for if it already exists if it takes a while to process
     print("Processing Data")
-    process.run(name="AAPL_w6_f9_l5", train_split=0.8, window_size=6, labels=["open", "high", "low", "close", "volume"],
-                features=["open", "high", "low", "close", "volume", "ma5", "high_low_range", "rsi14", "volatility5"], stocks=["AAPL"])
+    process.run(name="AAPL_695", train_split=0.8, window_size=6,
+                features=["open", "high", "low", "close", "volume", "ma5", "high_low_range", "rsi14", "volatility5"],
+                labels=["open", "high", "low", "close", "volume"], stocks=["AAPL"])
 
     # load data
-    data_train = np.load("processed/AAPL_w6_f9_l5/train.npz")
-    data_test = np.load("processed/AAPL_w6_f9_l5/test.npz")
+    data_train = np.load("processed/AAPL_695/train.npz")
+    data_test = np.load("processed/AAPL_695/test.npz")
     X_train = data_train["X"]
     y_train = data_train["y"]
     X_test = data_test["X"]
@@ -56,11 +57,11 @@ def train_lstm_695():
 
     tuner = kt.RandomSearch(
         build_model,
-        objective="val_mae",  # "val_loss"
+        objective="val_mae",  # maybe "val_loss"
         max_trials=20,
         executions_per_trial=1,
         directory="training",
-        project_name="lstm_695"
+        project_name="AAPL_695"
     )
 
     # search
