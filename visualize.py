@@ -27,17 +27,12 @@ def main():
     }
 
     # parse args
-    args = parse_args(plots)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--plot", nargs="+", help="Which graphs to generate", choices=plots.keys())
+    args = parser.parse_args()
 
     for p in args.plot:
         plots[p]()
-
-
-
-def parse_args(plots):
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--plot", nargs="+", help="Which graphs to generate", choices=plots.keys())
-    return parser.parse_args()
 
 
 
