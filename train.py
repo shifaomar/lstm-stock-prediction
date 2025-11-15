@@ -1,4 +1,5 @@
 import numpy as np
+import os
 import argparse
 import matplotlib.pyplot as plt
 import tensorflow as tf
@@ -75,6 +76,9 @@ def train_lstm_695():
     print(f"Best units: {best_hps.get('units')}")
     print(f"Best activation: {best_hps.get('activation')}")
 
+    # save model
+    os.makedirs("models", exist_ok=True)
+    best_model.save("models/AAPL_695.keras")
 
 
 
