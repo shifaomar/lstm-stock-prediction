@@ -23,6 +23,6 @@ talking points:
 
 todo:
 - think of new scaling method. MinMaxScaler aint it chief
-- predict.py
+- graph showing trained model predictions
 - more models in train.py so we have multiple models for presentation/report and we're balling
 - other visualizations
