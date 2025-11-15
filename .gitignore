@@ -1,4 +1,5 @@
 .venv/
 graphs/
 processed/
-__pycache__
+training/
+__pycache__/
