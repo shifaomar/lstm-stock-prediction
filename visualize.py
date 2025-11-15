@@ -70,10 +70,10 @@ def generate_stock_values_plot():
 
 
 
-# to expain why the predictions are bad
+# to expain why the predictions are bad # redo this with new knowledge
 def generate_pca_scatter_plot():
-    process.run(name="pca_scatter_plot", train_split=0.8, window_size=10, label="close_diff",
-                base_features=[], additional_features=["close_diff"], stocks=["AAPL"])
+    process.run(name="pca_scatter_plot", train_split=0.8, window_size=10, features=["close_diff"],
+                labels=["close_diff"], stocks=["AAPL"])
 
     data = np.load("processed/pca_scatter_plot/train.npz")
     scaler = joblib.load("processed/pca_scatter_plot/scaler.pkl")
