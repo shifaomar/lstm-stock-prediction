@@ -5,6 +5,8 @@ import argparse
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
 import joblib
+from statsmodels.tsa.stattools import acf, pacf
+from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
 
 import process
 
@@ -19,8 +21,9 @@ def main():
     # this is all to create plots, either for understanding the data or for presentation/report
 
     plots = {
-        "stock_values" : generate_stock_values,
-        "pca_scatter_plot" : generate_pca_scatter_plot,
+        "stock_values" : generate_stock_values_plot,
+        "pca_scatter" : generate_pca_scatter_plot,
+        "acf_pacf" : generate_acf_pacf_plot,
     }
 
     # parse args
@@ -39,7 +42,7 @@ def parse_args(plots):
 
 
 # to show what the raw data looks like
-def generate_stock_values():
+def generate_stock_values_plot():
     data = pd.read_csv(SP_500_DATA_PATH)
 
     names = ["MSFT", "AAPL", "NVDA"]
@@ -69,8 +72,8 @@ def generate_stock_values():
 
 # to expain why the predictions are bad
 def generate_pca_scatter_plot():
-    process.run(name="pca_scatter_plot", train_split=0.8, window_size=10, label="cd",
-                base_features=[], additional_features=["cd"], stocks=["AAPL"])
+    process.run(name="pca_scatter_plot", train_split=0.8, window_size=10, label="close_diff",
+                base_features=[], additional_features=["close_diff"], stocks=["AAPL"])
 
     data = np.load("processed/pca_scatter_plot/train.npz")
     scaler = joblib.load("processed/pca_scatter_plot/scaler.pkl")
@@ -111,6 +114,32 @@ def generate_pca_scatter_plot():
     ax.set_zlabel("PC3")
     plt.savefig("graphs/pca_increase_decrease/3d.png", dpi=300, bbox_inches="tight")
     plt.close()
+
+
+
+def generate_acf_pacf_plot():
+    data = pd.read_csv(SP_500_DATA_PATH)
+    data = data[data["Name"] == "AAPL"].copy()
+
+    additional_features = ["ma5", "ma10", "ma20", "ewma5", "close_diff", "log_return", "close_open_diff",
+                           "volatility5", "volatility10", "high_low_range", "volume_change", "rsi14",
+                           "open", "high", "low", "close", "volume"]
+    data = process.add_features(df=data, additional_features=additional_features)
+
+    for feature in additional_features:
+
+        series = data[feature].dropna()
+
+        fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+        plot_acf(series, ax=axes[0], lags=30)
+        plot_pacf(series, ax=axes[1], lags=30)
+        axes[0].set_title(f"ACF - {feature}")
+        axes[1].set_title(f"PACF - {feature}")
+        plt.tight_layout()
+
+        os.makedirs("graphs/acf_pacf", exist_ok=True)
+        plt.savefig(f"graphs/acf_pacf/{feature}.png", dpi=300, bbox_inches="tight")
+        plt.close()
 
 
 
