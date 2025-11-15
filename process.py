@@ -15,7 +15,7 @@ SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 
 # yea so essentially just mess around with the cli parameters to create the processed data of your dreams
 # --name is the name of the dataset output. Goes to processed/{NAME}/
-# 3 files are produced, train.npz, test.npz, scaler.pkl, train/test is for training, scaler is for processing more data if needed
+# 4 files are produced, train.npz, test.npz, input_scaler.pkl, output_scaler.pkl
 # --train_split is train/test split
 # --window_size is the number of previous days the model is looking at
 # --features are the features to include
@@ -99,8 +99,16 @@ def run(name: str, train_split: float, window_size: int, features: List[str],
 
     # temporarily combine all train dfs to fit MinMaxScaler
     combined_train = pd.concat(train_dfs, ignore_index=True)
-    scaler = MinMaxScaler(feature_range=(0, 1))
-    scaler.fit(combined_train) # will probably have to change this to something else as MinMaxScaler isnt ideal
+
+    # fit input_scaler
+    feature_data = combined_train[features]
+    input_scaler = MinMaxScaler(feature_range=(0, 1))
+    input_scaler.fit(feature_data) # will probably have to change this to something else as MinMaxScaler isnt ideal
+
+    # fit output_scaler
+    label_data = combined_train[labels]
+    output_scaler = MinMaxScaler(feature_range=(0, 1))
+    output_scaler.fit(label_data)
 
     # loop over data again
     X_train_all = []
@@ -112,14 +120,14 @@ def run(name: str, train_split: float, window_size: int, features: List[str],
 
         # scale dfs, then make sequence samples
         if len(train_df) > window_size:
-            train_scaled = pd.DataFrame(scaler.transform(train_df), columns=train_df.columns)
-            X_train, y_train = create_sequences(df=train_scaled, window_size=window_size, features=features, labels=labels)
+            X_train, y_train = create_sequences(df=train_df, input_scaler=input_scaler, output_scaler=output_scaler,
+                                                window_size=window_size, features=features, labels=labels)
             X_train_all.append(X_train)
             y_train_all.append(y_train)
 
         if len(test_df) > window_size:
-            test_scaled = pd.DataFrame(scaler.transform(test_df), columns=test_df.columns)
-            X_test, y_test = create_sequences(df=test_scaled, window_size=window_size, features=features, labels=labels)
+            X_test, y_test = create_sequences(df=test_df, input_scaler=input_scaler, output_scaler=output_scaler,
+                                              window_size=window_size, features=features, labels=labels)
             X_test_all.append(X_test)
             y_test_all.append(y_test)
 
@@ -133,7 +141,8 @@ def run(name: str, train_split: float, window_size: int, features: List[str],
     os.makedirs(f"processed/{name}", exist_ok=True)
     np.savez_compressed(f"processed/{name}/train.npz", X=X_train_final, y=y_train_final)
     np.savez_compressed(f"processed/{name}/test.npz", X=X_test_final, y=y_test_final)
-    joblib.dump(scaler, f"processed/{name}/scaler.pkl")
+    joblib.dump(input_scaler, f"processed/{name}/input_scaler.pkl")
+    joblib.dump(output_scaler, f"processed/{name}/output_scaler.pkl")
 
     # for verifying output
     if csvs:
@@ -195,9 +204,12 @@ def add_features(df, additional_features):
 
 
 # function to create samples from df
-def create_sequences(df, window_size, features, labels):
-    feature_data = df[features].values
-    label_data = df[labels].values
+def create_sequences(df, input_scaler, output_scaler, window_size, features, labels):
+    feature_data = df[features]
+    label_data = df[labels]
+
+    feature_data = input_scaler.transform(feature_data)
+    label_data = output_scaler.transform(label_data)
 
     X = []
     y = []
