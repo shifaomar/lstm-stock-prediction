@@ -149,14 +149,15 @@ def add_features(df, additional_features):
     # 5-day moving average
     if "ma5" in additional_features:
         df["ma5"] = df["close"].rolling(window=5).mean()
-        # 5 day moving average could be helpful maybe
+
+    # difference in close from row to row
+    if "cd" in additional_features:
+        df["cd"] = df["close"].diff()
 
     # log return
     if "lr" in additional_features:
         df["lr"] = np.log(df["close"] / df["close"].shift(1))
-        # basically, if we're training this thing on multiple stocks at once, the difference in stock value could
-        # frick us over. so this changes it from absolute value to the increase/decrease, so its more comparable
-        # across stocks. Originally this was the percent increase/decrease, but thats assymetrical becuase
+        # originally this was the percent increase/decrease, but thats assymetrical becuase
         # 2->3 is 50%, while 3->2 is -33%, which can be bad. This is symmetric
 
     # remove na values
