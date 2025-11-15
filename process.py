@@ -4,6 +4,7 @@ import pandas as pd
 import argparse
 from sklearn.preprocessing import MinMaxScaler
 import joblib
+from typing import List
 
 
 
@@ -59,7 +60,8 @@ def parse_args():
 
 
 
-def run(name, train_split, window_size, label, base_features, additional_features, stocks, csvs=False):
+def run(name: str, train_split: float, window_size: int, label: str,
+        base_features: List[str], additional_features: List[str], stocks: List[str], csvs: bool = False):
 
     # get raw data
     data = pd.read_csv(SP_500_DATA_PATH)
