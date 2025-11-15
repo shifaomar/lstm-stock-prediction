@@ -21,9 +21,6 @@ SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 # --features are the features to include
 # --labels are the label columns
 # --stock is the stock to use from dataset
-# I figured we either want to predict either 1. a specific stock 3. all stocks
-
-# If youre using all stocks, make sure the features you use make sense across all stocks or MinMaxScaler will frick them up
 
 # exampels:
 # python process.py --name test1 --train_split 0.8 --window_size 30 --features open high low close --labels close --stock AAPL
