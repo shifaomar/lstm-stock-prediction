@@ -20,10 +20,10 @@ SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 # --window_size is the number of previous days the model is looking at
 # --features are the features to include
 # --labels are the label columns
-# --stocks is the stocks we're looking at in the data
+# --stocks is the stocks were looking at in the data
 # I figured we either want to predict either 1. a specific stock 3. all stocks
 
-# If you're using all stocks, make sure the features you use make sense across all stocks or MinMaxScaler will frick them up
+# If youre using all stocks, make sure the features you use make sense across all stocks or MinMaxScaler will frick them up
 
 # exampels:
 # python process.py --name test1 --train_split 0.8 --window_size 30 --features open high low close --labels close --stocks all
@@ -223,9 +223,9 @@ def make_csvs(X, y, filepath):
     columns = []
     for j in range(window_size):
         for i in range(num_features):
-            columns.append(f'feature_{i}_{j}')
+            columns.append(f"feature_{i}_{j}")
     for k in range(num_labels):
-        columns.append(f'label_{k}')
+        columns.append(f"label_{k}")
     
     # reshape X and combine with y
     X_flat = X.reshape(num_samples, window_size * num_features)

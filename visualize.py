@@ -86,7 +86,7 @@ def generate_pca_scatter_plot():
 
     # red for decrease, green for increase
     y = scaler.inverse_transform(y.reshape(-1, 1)) # inverse transform from LSTM ready to real value
-    colors = np.array(['red' if label < 0 else 'green' for label in y])
+    colors = np.array(["red" if label < 0 else "green" for label in y])
 
     os.makedirs(f"graphs/pca_increase_decrease", exist_ok=True)
 
