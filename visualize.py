@@ -38,6 +38,7 @@ def parse_args(plots):
 
 
 
+# to show what the raw data looks like
 def generate_stock_values():
     data = pd.read_csv(SP_500_DATA_PATH)
 
@@ -66,8 +67,8 @@ def generate_stock_values():
 
 
 
+# to expain why the predictions are bad
 def generate_pca_scatter_plot():
-
     process.run(name="pca_scatter_plot", train_split=0.8, window_size=10, label="cd",
                 base_features=[], additional_features=["cd"], stocks=["AAPL"])
 
