@@ -21,10 +21,12 @@ SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
 # --base_features is the features we care about, becuase we probably dont want them all
 # --additional_features is the new features we want to add, like a moving average or percente change
 # --stocks is the stocks we're looking at in the data
-# I figured we either want to predict either 1. a specific stock 2. group of stocks 3. all stocks
+# I figured we either want to predict either 1. a specific stock 3. all stocks
+
+# If you're using all stocks, make sure the features you use make sense across all stocks or MinMaxScaler will frick them up
 
 # exampels:
-# python process.py --name test1 --train_split 0.8 --window_size 30 --label close --base_features open high low close --additional_features close --stocks all
+# python process.py --name test1 --train_split 0.8 --window_size 30 --label close --base_features open high low close --stocks all
 # python process.py --name test2 --train_split 0.8 --window_size 30 --label lr --additional_features lr --stocks AAL --csvs
 
 
