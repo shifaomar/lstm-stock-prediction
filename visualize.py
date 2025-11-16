@@ -143,10 +143,5 @@ def generate_acf_pacf_plot():
 
 
 
-def generate_results_graph():
-
-    # assumes the models exist
-
-
 if __name__ == "__main__":
     main()

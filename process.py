@@ -121,6 +121,8 @@ def run(name: str, train_split: float, window_size: int, features: List[str],
 # function to add additional features to df
 def add_features(df, additional_features):
     
+    df = df.copy()
+
     # moving averages
     if "ma5" in additional_features:
         df["ma5"] = df["close"].rolling(5).mean()
