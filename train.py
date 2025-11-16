@@ -15,8 +15,12 @@ import process
 
 def main():
 
+    # lstm_{window size}_{num features}_{num labels}
     models = {
-        "lstm_695" : train_lstm_695,
+        "lstm_6_9_5" : train_lstm_6_9_5,
+        "lstm_5_5_5" : train_lstm_5_5_5,
+        "lstm_5_1_1" : train_lstm_5_1_1,
+        "lstm_20_9_5" : train_lstm_20_9_5,
     }
 
     # parse args
@@ -29,22 +33,95 @@ def main():
 
 
 
-def train_lstm_695():
+def train_lstm_6_9_5():
 
-    # process data
-    name = "AAPL_695"
+    name = "AAPL_6_9_5"
     train_split = 0.8
     window_size = 6
     features = ["open", "high", "low", "close", "volume", "ma5", "high_low_range", "rsi14", "volatility5"]
     labels = ["open", "high", "low", "close", "volume"]
     stock = "AAPL"
 
+    num_steps = 25
+
+    # train model
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features, labels=labels, stock=stock)
+
+    # generate graph
+    generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
+                           features=features, labels=labels, stock=stock, steps=num_steps)
+
+
+
+def train_lstm_5_5_5():
+
+    name = "AAPL_5_5_5"
+    train_split = 0.8
+    window_size = 5
+    features = ["open", "high", "low", "close", "volume"]
+    labels = ["open", "high", "low", "close", "volume"]
+    stock = "AAPL"
+
+    num_steps = 125
+
+    # train model
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features, labels=labels, stock=stock)
+
+    # generate graph
+    generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
+                           features=features, labels=labels, stock=stock, steps=num_steps)
+
+
+
+def train_lstm_5_1_1():
+
+    name = "AAPL_5_1_1"
+    train_split = 0.8
+    window_size = 5
+    features = ["close"]
+    labels = ["close"]
+    stock = "AAPL"
+
+    num_steps = 20
+
+    # train model
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features, labels=labels, stock=stock)
+
+    # generate graph
+    generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
+                           features=features, labels=labels, stock=stock, steps=num_steps)
+
+
+
+def train_lstm_20_9_5():
+
+    name = "AAPL_20_9_5"
+    train_split = 0.8
+    window_size = 20
+    features = ["open", "high", "low", "close", "volume", "ma5", "high_low_range", "rsi14", "volatility5"]
+    labels = ["open", "high", "low", "close", "volume"]
+    stock = "AAPL"
+
+    num_steps = 25
+
+    # train model
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features, labels=labels, stock=stock)
+
+    # generate graph
+    generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
+                           features=features, labels=labels, stock=stock, steps=num_steps)
+
+
+
+def train_model(name, train_split, window_size, features, labels, stock):
+
+    # process data
     # could add a check for if it already exists if it takes a while to process
     process.run(name=name, train_split=train_split, window_size=window_size, features=features, labels=labels, stock=stock)
 
     # load data
-    data_train = np.load("processed/AAPL_695/train.npz")
-    data_test = np.load("processed/AAPL_695/test.npz")
+    data_train = np.load(f"processed/{name}/train.npz")
+    data_test = np.load(f"processed/{name}/test.npz")
     X_train = data_train["X"]
     y_train = data_train["y"]
     X_test = data_test["X"]
@@ -66,7 +143,7 @@ def train_lstm_695():
         max_trials=20,
         executions_per_trial=1,
         directory="training",
-        project_name="AAPL_695"
+        project_name=name
     )
 
     # search
@@ -82,19 +159,17 @@ def train_lstm_695():
 
     # save model
     os.makedirs("models", exist_ok=True)
-    best_model.save("models/AAPL_695.keras")
+    best_model.save(f"models/{name}.keras")
 
     # test model on test data
     loss, mae = best_model.evaluate(X_test, y_test, batch_size=32)
     print(f"Test loss (MSE): {loss:.4f}, Test MAE: {mae:.4f}")
 
-    # generate graph
-    generate_results_graph(model=best_model, name=name, train_split=train_split, window_size=window_size,
-                           features=features, labels=labels, stock=stock)
+    return best_model
 
 
 
-def generate_results_graph(model, name, train_split, window_size, features, labels, stock):
+def generate_results_graph(model, name, train_split, window_size, features, labels, stock, steps):
     data = pd.read_csv("data/S&P 500 stock data/all_stocks_5yr.csv")
     data = data[data["Name"] == stock]
     data = data.drop(columns=["Name"])
@@ -113,27 +188,30 @@ def generate_results_graph(model, name, train_split, window_size, features, labe
     test_real = test_data.iloc[half_len:]
     
     # predict n steps
-    steps = 70
+    steps = min(steps, len(test_real["close"]))
     predictions = predict_n_steps(model=model, input_scaler=input_scaler, output_scaler=output_scaler, data=test_shared,
                                   steps=steps, window_size=window_size, features=features, labels=labels)
 
+    close_idx = labels.index("close")
+
     # plot close values
-    plt.figure(figsize=(14, 7))
+    plt.figure(figsize=(10, 6))
     plt.plot(test_shared["date"], test_shared["close"], label="Historical")
-    plt.plot(test_real["date"][:steps], predictions[:, 3], label="Predicted")  # Index 3 assumes "close"
+    plt.plot(test_real["date"][:steps], predictions[:, close_idx], label="Predicted")
     plt.plot(test_real["date"], test_real["close"], label="Real")
     plt.xlabel("Date")
     plt.ylabel("Close")
-    plt.title("AAPL Prediction")
+    plt.title(f"{name} Prediction")
     plt.legend()
-    plt.show()
+
+    os.makedirs(f"graphs/results", exist_ok=True)
+    plt.savefig(f"graphs/results/{name}.png")
 
 
 
 def predict_n_steps(model, input_scaler, output_scaler, data, steps, window_size, features, labels):
     predictions = []
-    history = data.copy()
-    history = history.drop(columns=["date"])
+    history = data[labels].copy()
 
     for n in range(steps):
         input_df = process.add_features(history, features)
