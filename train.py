@@ -7,7 +7,8 @@ import matplotlib.pyplot as plt
 import tensorflow as tf
 import keras_tuner as kt
 from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Input, LSTM, Dense
+from tensorflow.keras.layers import Input, LSTM, Dense, Dropout
+from tensorflow.keras.optimizers import Adam, RMSprop
 
 import process
 
@@ -15,12 +16,14 @@ import process
 
 def main():
 
-    # lstm_{window size}_{num features}_{num labels}
+    # {stock}_{window size}_{num features}_{num labels}
     models = {
-        "lstm_6_9_5" : train_lstm_6_9_5,
-        "lstm_5_5_5" : train_lstm_5_5_5,
-        "lstm_5_1_1" : train_lstm_5_1_1,
-        "lstm_20_9_5" : train_lstm_20_9_5,
+        "aapl_6_9_5" : train_aapl_6_9_5,
+        "aapl_5_5_5" : train_aapl_5_5_5,
+        "aapl_5_1_1" : train_aapl_5_1_1,
+        "aapl_20_9_5" : train_aapl_20_9_5,
+        "msft_6_9_5" : train_msft_6_9_5,
+        "aapl_6_9_5_big" : train_aapl_6_9_5_big,
     }
 
     # parse args
@@ -33,7 +36,7 @@ def main():
 
 
 
-def train_lstm_6_9_5():
+def train_aapl_6_9_5():
 
     name = "AAPL_6_9_5"
     train_split = 0.8
@@ -42,10 +45,12 @@ def train_lstm_6_9_5():
     labels = ["open", "high", "low", "close", "volume"]
     stock = "AAPL"
 
+    model_builder = build_small_model
     num_steps = 25
 
     # train model
-    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features, labels=labels, stock=stock)
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features,
+                        labels=labels, stock=stock, model_builder=model_builder)
 
     # generate graph
     generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
@@ -53,7 +58,7 @@ def train_lstm_6_9_5():
 
 
 
-def train_lstm_5_5_5():
+def train_aapl_5_5_5():
 
     name = "AAPL_5_5_5"
     train_split = 0.8
@@ -62,10 +67,12 @@ def train_lstm_5_5_5():
     labels = ["open", "high", "low", "close", "volume"]
     stock = "AAPL"
 
+    model_builder = build_small_model
     num_steps = 125
 
     # train model
-    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features, labels=labels, stock=stock)
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features,
+                        labels=labels, stock=stock, model_builder=model_builder)
 
     # generate graph
     generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
@@ -73,7 +80,7 @@ def train_lstm_5_5_5():
 
 
 
-def train_lstm_5_1_1():
+def train_aapl_5_1_1():
 
     name = "AAPL_5_1_1"
     train_split = 0.8
@@ -82,10 +89,12 @@ def train_lstm_5_1_1():
     labels = ["close"]
     stock = "AAPL"
 
+    model_builder = build_small_model
     num_steps = 20
 
     # train model
-    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features, labels=labels, stock=stock)
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features,
+                        labels=labels, stock=stock, model_builder=model_builder)
 
     # generate graph
     generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
@@ -93,7 +102,7 @@ def train_lstm_5_1_1():
 
 
 
-def train_lstm_20_9_5():
+def train_aapl_20_9_5():
 
     name = "AAPL_20_9_5"
     train_split = 0.8
@@ -102,10 +111,12 @@ def train_lstm_20_9_5():
     labels = ["open", "high", "low", "close", "volume"]
     stock = "AAPL"
 
+    model_builder = build_small_model
     num_steps = 25
 
     # train model
-    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features, labels=labels, stock=stock)
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features,
+                        labels=labels, stock=stock, model_builder=model_builder)
 
     # generate graph
     generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
@@ -113,7 +124,51 @@ def train_lstm_20_9_5():
 
 
 
-def train_model(name, train_split, window_size, features, labels, stock):
+def train_msft_6_9_5():
+
+    name = "MSFT_6_9_5"
+    train_split = 0.8
+    window_size = 20
+    features = ["open", "high", "low", "close", "volume", "ma5", "high_low_range", "rsi14", "volatility5"]
+    labels = ["open", "high", "low", "close", "volume"]
+    stock = "MSFT"
+
+    model_builder = build_small_model
+    num_steps = 25
+
+    # train model
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features,
+                        labels=labels, stock=stock, model_builder=model_builder)
+
+    # generate graph
+    generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
+                           features=features, labels=labels, stock=stock, steps=num_steps)
+
+
+
+def train_aapl_6_9_5_big():
+
+    name = "AAPL_6_9_5_big"
+    train_split = 0.8
+    window_size = 20
+    features = ["open", "high", "low", "close", "volume", "ma5", "high_low_range", "rsi14", "volatility5"]
+    labels = ["open", "high", "low", "close", "volume"]
+    stock = "AAPL"
+
+    model_builder = build_big_model
+    num_steps = 125
+
+    # train model
+    model = train_model(name=name, train_split=train_split, window_size=window_size, features=features,
+                        labels=labels, stock=stock, model_builder=model_builder)
+
+    # generate graph
+    generate_results_graph(model=model, name=name, train_split=train_split, window_size=window_size,
+                           features=features, labels=labels, stock=stock, steps=num_steps)
+
+
+
+def train_model(name, train_split, window_size, features, labels, stock, model_builder):
 
     # process data
     # could add a check for if it already exists if it takes a while to process
@@ -127,20 +182,20 @@ def train_model(name, train_split, window_size, features, labels, stock):
     X_test = data_test["X"]
     y_test = data_test["y"]
 
-    # define model
-    def build_model(hp):
-        model = Sequential()
-        model.add(Input(shape=(X_train.shape[1], X_train.shape[2])))
-        model.add(LSTM(units=hp.Int("units", min_value=32, max_value=128, step=32),
-                       activation=hp.Choice("activation", ["relu", "tanh"])))
-        model.add(Dense(y_train.shape[1]))
-        model.compile(optimizer="adam", loss="mse", metrics=["mae"])
-        return model
+    # little wrapper to pass required parameters into model_builders
+    def build(hp):
+        return model_builder(
+            hp,
+            window_size=X_train.shape[1],
+            num_features=X_train.shape[2],
+            num_labels=y_train.shape[1]
+        )
 
-    tuner = kt.RandomSearch(
-        build_model,
-        objective="val_mae",  # maybe "val_loss"
-        max_trials=20,
+    # search for best hyper parameters
+    tuner = kt.BayesianOptimization(
+        build,
+        objective="val_loss",
+        max_trials=25,
         executions_per_trial=1,
         directory="training",
         project_name=name
@@ -154,8 +209,7 @@ def train_model(name, train_split, window_size, features, labels, stock):
 
     # summary
     best_hps = tuner.get_best_hyperparameters()[0]
-    print(f"Best units: {best_hps.get('units')}")
-    print(f"Best activation: {best_hps.get('activation')}")
+    print(f"Best hp: {best_hps.values}")
 
     # save model
     os.makedirs("models", exist_ok=True)
@@ -166,6 +220,55 @@ def train_model(name, train_split, window_size, features, labels, stock):
     print(f"Test loss (MSE): {loss:.4f}, Test MAE: {mae:.4f}")
 
     return best_model
+
+
+
+# build small model
+def build_small_model(hp, window_size, num_features, num_labels):
+    model = Sequential()
+    model.add(Input(shape=(window_size, num_features)))
+    model.add(LSTM(units=hp.Int("units", min_value=32, max_value=128, step=32),
+                    activation=hp.Choice("activation", ["relu", "tanh"])))
+    model.add(Dense(num_labels))
+    model.compile(optimizer="adam", loss="mse", metrics=["mae"])
+    return model
+
+
+
+# build big model
+def build_big_model(hp, window_size, num_features, num_labels):
+    model = Sequential()
+    model.add(Input(shape=(window_size, num_features)))
+    
+    # number of LSTM layers
+    num_layers = hp.Int("num_layers", min_value=1, max_value=3, step=1)
+    
+    # for each layer, tune hyper parameters
+    for i in range(num_layers):
+        units = hp.Int(f"units_{i+1}", min_value=32, max_value=256, step=32)
+        activation = hp.Choice(f"activation_{i+1}", ["relu", "tanh", "sigmoid"])
+        dropout = hp.Float(f"dropout_{i+1}", min_value=0.0, max_value=0.5, step=0.1)
+        
+        # for stacked LSTMs, return sequences except for last layer
+        return_sequences = i < num_layers - 1
+        
+        model.add(LSTM(units=units, activation=activation, return_sequences=return_sequences))
+        model.add(Dropout(rate=dropout))
+    
+    # output layer
+    model.add(Dense(num_labels))
+    
+    # optimizer
+    optimizer_choice = hp.Choice("optimizer", ["adam", "rmsprop"])
+    learning_rate = hp.Float("learning_rate", min_value=1e-4, max_value=1e-2, sampling="log")
+    
+    if optimizer_choice == "adam":
+        optimizer = Adam(learning_rate=learning_rate)
+    else:
+        optimizer = RMSprop(learning_rate=learning_rate)
+    
+    model.compile(optimizer=optimizer, loss="mse", metrics=["mae"])
+    return model
 
 
 

@@ -65,50 +65,50 @@ def generate_stock_values_plot():
 
 
 
-# to expain why the predictions are bad # redo this with new knowledge
-# def generate_pca_scatter_plot():
-#     process.run(name="pca_scatter_plot", train_split=0.8, window_size=10, features=["close_diff"],
-#                 labels=["close_diff"], stocks=["AAPL"])
+# to expain why the predictions are bad
+def generate_pca_scatter_plot():
+    process.run(name="pca_scatter_plot", train_split=0.8, window_size=10, features=["close"],
+                labels=["close_diff"], stock="AAPL")
 
-#     data = np.load("processed/pca_scatter_plot/train.npz")
-#     scaler = joblib.load("processed/pca_scatter_plot/scaler.pkl")
-#     X = data["X"]
-#     y = data["y"]
+    data = np.load("processed/pca_scatter_plot/train.npz")
+    scaler = joblib.load("processed/pca_scatter_plot/scaler.pkl")
+    X = data["X"]
+    y = data["y"]
 
-#     num, window_size, num_features = X.shape
-#     X_flat = X.reshape(num, window_size * num_features)
+    num, window_size, num_features = X.shape
+    X_flat = X.reshape(num, window_size * num_features)
 
-#     # apply pca
-#     pca_2d = PCA(n_components=2)
-#     pca_3d = PCA(n_components=3)
-#     X_2d = pca_2d.fit_transform(X_flat)
-#     X_3d = pca_3d.fit_transform(X_flat)
+    # apply pca
+    pca_2d = PCA(n_components=2)
+    pca_3d = PCA(n_components=3)
+    X_2d = pca_2d.fit_transform(X_flat)
+    X_3d = pca_3d.fit_transform(X_flat)
 
-#     # red for decrease, green for increase
-#     y = scaler.inverse_transform(y.reshape(-1, 1)) # inverse transform from LSTM ready to real value
-#     colors = np.array(["red" if label < 0 else "green" for label in y])
+    # red for decrease, green for increase
+    y = scaler.inverse_transform(y.reshape(-1, 1)) # inverse transform from LSTM ready to real value
+    colors = np.array(["red" if label < 0 else "green" for label in y])
 
-#     os.makedirs(f"graphs/pca_increase_decrease", exist_ok=True)
+    os.makedirs(f"graphs/pca_increase_decrease", exist_ok=True)
 
-#     # 2d
-#     fig, ax = plt.subplots(figsize=(10, 8))
-#     ax.scatter(X_2d[:, 0], X_2d[:, 1], c=colors, alpha=0.7)
-#     ax.set_title("2D PCA Increase/Decrease")
-#     ax.set_xlabel("PC1")
-#     ax.set_ylabel("PC2")
-#     plt.savefig("graphs/pca_increase_decrease/2d.png", dpi=300, bbox_inches="tight")
-#     plt.close()
+    # 2d
+    fig, ax = plt.subplots(figsize=(10, 8))
+    ax.scatter(X_2d[:, 0], X_2d[:, 1], c=colors, alpha=0.7)
+    ax.set_title("2D PCA Increase/Decrease")
+    ax.set_xlabel("PC1")
+    ax.set_ylabel("PC2")
+    plt.savefig("graphs/pca_increase_decrease/2d.png", dpi=300, bbox_inches="tight")
+    plt.close()
 
-#     # 3d
-#     fig = plt.figure(figsize=(10, 8))
-#     ax = fig.add_subplot(111, projection="3d")
-#     ax.scatter(X_3d[:, 0], X_3d[:, 1], X_3d[:, 2], c=colors, alpha=0.7)
-#     ax.set_title("3D PCA Increase/Decrease")
-#     ax.set_xlabel("PC1")
-#     ax.set_ylabel("PC2")
-#     ax.set_zlabel("PC3")
-#     plt.savefig("graphs/pca_increase_decrease/3d.png", dpi=300, bbox_inches="tight")
-#     plt.close()
+    # 3d
+    fig = plt.figure(figsize=(10, 8))
+    ax = fig.add_subplot(111, projection="3d")
+    ax.scatter(X_3d[:, 0], X_3d[:, 1], X_3d[:, 2], c=colors, alpha=0.7)
+    ax.set_title("3D PCA Increase/Decrease")
+    ax.set_xlabel("PC1")
+    ax.set_ylabel("PC2")
+    ax.set_zlabel("PC3")
+    plt.savefig("graphs/pca_increase_decrease/3d.png", dpi=300, bbox_inches="tight")
+    plt.close()
 
 
 

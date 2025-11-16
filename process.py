@@ -71,11 +71,13 @@ def run(name: str, train_split: float, window_size: int, features: List[str],
     data["date"] = pd.to_datetime(data["date"])
     data = data.sort_values("date")
 
+    # all required columns
+    keep_cols = list(set(features) | set(labels))
+
     # add additional features
-    data = add_features(df=data, additional_features=features)
+    data = add_features(df=data, additional_features=keep_cols)
 
     # remove all non-required columns
-    keep_cols = list(set(features) | set(labels))
     data = data[keep_cols].copy()
 
     # split train/test
