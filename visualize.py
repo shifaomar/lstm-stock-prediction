@@ -67,7 +67,8 @@ def generate_stock_values_plot():
 
 # to expain why the predictions are bad
 def generate_pca_scatter_plot():
-    process.run(name="pca_scatter_plot", train_split=0.8, window_size=10, features=["close"],
+    features = ["close"]
+    process.run(name="pca_scatter_plot", train_split=0.8, window_size=10, features=features,
                 labels=["close_diff"], stock="AAPL")
 
     data = np.load("processed/pca_scatter_plot/train.npz")
@@ -93,10 +94,10 @@ def generate_pca_scatter_plot():
     # 2d
     fig, ax = plt.subplots(figsize=(10, 8))
     ax.scatter(X_2d[:, 0], X_2d[:, 1], c=colors, alpha=0.7)
-    ax.set_title("2D PCA Increase/Decrease")
+    ax.set_title(f"2D PCA Increase/Decrease - {features[0]}")
     ax.set_xlabel("PC1")
     ax.set_ylabel("PC2")
-    plt.savefig("graphs/pca_increase_decrease/2d.png", dpi=300, bbox_inches="tight")
+    plt.savefig(f"graphs/pca_increase_decrease/2d_{features[0]}.png", dpi=300, bbox_inches="tight")
     plt.close()
 
     # 3d
