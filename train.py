@@ -211,7 +211,7 @@ def train_model(name, train_split, window_size, features, labels, stock):
     random_search = RandomizedSearchCV(
         estimator=keras_regressor,
         param_distributions=param_grid,
-        n_iter=10,
+        n_iter=25,
         scoring="neg_mean_squared_error",
         cv=tscv,
         random_state=12345,
