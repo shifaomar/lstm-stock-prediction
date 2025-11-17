@@ -72,7 +72,7 @@ def generate_pca_scatter_plot():
                 labels=["close_diff"], stock="AAPL")
 
     data = np.load("processed/pca_scatter_plot/train.npz")
-    scaler = joblib.load("processed/pca_scatter_plot/scaler.pkl")
+    scaler = joblib.load("processed/pca_scatter_plot/output_scaler.pkl")
     X = data["X"]
     y = data["y"]
 

@@ -2,7 +2,7 @@ import os
 import numpy as np
 import pandas as pd
 import argparse
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 import joblib
 from typing import List
 
@@ -87,12 +87,12 @@ def run(name: str, train_split: float, window_size: int, features: List[str],
 
     # fit input_scaler
     feature_data = train_df[features]
-    input_scaler = MinMaxScaler(feature_range=(0, 1))
-    input_scaler.fit(feature_data) # will probably have to change this to something else as MinMaxScaler isnt ideal
+    input_scaler = StandardScaler()
+    input_scaler.fit(feature_data)
 
     # fit output_scaler
     label_data = train_df[labels]
-    output_scaler = MinMaxScaler(feature_range=(0, 1))
+    output_scaler = StandardScaler()
     output_scaler.fit(label_data)
 
     # check for enough data

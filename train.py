@@ -208,6 +208,7 @@ def train_model(name, train_split, window_size, features, labels, stock):
     # time series cv
     tscv = TimeSeriesSplit(n_splits=5)
 
+    # random param search
     random_search = RandomizedSearchCV(
         estimator=keras_regressor,
         param_distributions=param_grid,
