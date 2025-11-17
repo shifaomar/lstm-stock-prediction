@@ -243,6 +243,8 @@ def train_model(name, train_split, window_size, features, labels, stock):
     print(f"Test MAE  : {test_mae:.6f}")
     print(f"Test R2   : {test_r2:.4f}")
 
+    best_model.model_.save(f"models/{name}.keras")
+
     return best_model
 
 
