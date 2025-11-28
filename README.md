@@ -66,7 +66,7 @@ The purpose of process.py is to provide functions to easily preprocess the raw d
 
 ### Usage
 To run the script, with the virtual environment activated, run:
-> python process.py <args>
+> python process.py args
 
 Required arguments:
 - --name: Processed data name (unique string)
@@ -121,7 +121,7 @@ The purpose of visualize.py is to create plots from the data either to gain and 
 
 ### Usage
 To run the script, with the virtual environment activated, run:
-> python process.py --plot <plots>
+> python process.py --plot args
 
 Below are the list of pre-implemented plot creation options:
 - stock_values: Produces stock graphs outputted to ./graphs/stock_values/
@@ -141,7 +141,7 @@ The purpose of the train script is to easily train and test a variety of models.
 
 ### Usage
 To run the script, with the virtual environment activated, run:
-> python train.py --model <models>
+> python train.py --model args
 
 Below are the list of pre-implemented plot creation options:
 - aapl_6_9_5: LSTM model on AAPL with a window size of 6, 9 features, and 5 labels.
@@ -154,6 +154,6 @@ Example command:
 > python train.py --model aapl_6_9_5
 
 ### Output
-All trained models are output to models/<name>
+All trained models are output to models/
 A prediction graph is generated once training is complete showing the models performance when recursively applied, saved to graphs/results/
 Lastly, model details are printed to the terminal.
