@@ -62,119 +62,98 @@ To set up the project environment:
 ## process.py
 
 ### Purpose
+The purpose of process.py is to provide functions to easily preprocess the raw data into the desired form. It allows for flexible input and output features, window size, ane naming. While process.py is mostly used from the other scripts, it is possible to call it from the command line.
 
 ### Usage
+To run the script, with the virtual environment activated, run:
+> python process.py <args>
+
+Required arguments:
+- --name: Processed data name (unique string)
+- --train_split: Train/test split ratio (float between 0 and 1)
+- --window_size: Sliding window size for time-series data (positive integer)
+- --features: List of base features (one or more space-separated strings from the selection provided below)
+- --labels: List of target labels (one or more space-separated strings from the selection provided below)
+- --stock: Stock ticker symbol (stock ticker string)
+
+Optional arguments:
+- --csvs: Flag to generate additional CSVs for verification (no value)
+
+Available features. Feature is computed on 'close' unless otherwise indicated:
+- open: Stock value at beginning of day
+- high: Highest value reached during day
+- low: Lowest value reached during day
+- close: Stock value at end of day
+- volume: Volume traded throughout day
+- ma5: 5-day moving average
+- ma10: 10-day moving average
+- ma20: 20-day moving average
+- ewma5: 5-day exponentially weighted moving average
+- close_diff: Difference between current and previous close
+- log_return: Log return
+- close_open_diff: Difference between current close and open
+- volatility5: 5-day standard deviation
+- volatility10: 10-day standard deviation
+- high_low_range: Difference between current high and low
+- volume_change: Difference between current and prvious volume
+- rsi14: 14-day relative strength index
+
+The available stocks tickers are any tickers active between 2013 and 2018.
+
+Example command:
+> python process.py --name Temp --train_split 0.8 --window_size 5 --features open close high low volume --labels open close --stock AAPL
 
 ### Output
+The script outputs the processed data to ./processed/
+
+Four files are created:
+- train.npz: Preprocessed train data arrays
+- test.npz: Preprocessed test data arrays
+- input_scaler.pkl: Scaler that convers raw data to input data
+- output_scaler.pkl: Scaler that converts output data to raw data
+
+In addition to these, if the --csvs flag is used, two more files are created, a train and test csv. These are to confirm the data is as expected. They are not used for anything else.
 
 ## visualize.py
 
 ### Purpose
+The purpose of visualize.py is to create plots from the data either to gain and understanding of the data or to produce plots for the presentation/report.
 
 ### Usage
+To run the script, with the virtual environment activated, run:
+> python process.py --plot <plots>
+
+Below are the list of pre-implemented plot creation options:
+- stock_values: Produces stock graphs outputted to ./graphs/stock_values/
+- pca_scatter: Produces PCA scatter plots showing low input separation outputted to ./graphs/pca_increase_decrease/
+- acf_pacf: Produces ACF and PACF plots showing feature worth outputted to ./acf_pacf/
+
+Example command:
+> python visualize.py --plot acf_pacf
 
 ### Output
+Outputs mentioned above.
 
 ## train.py
 
 ### Purpose
+The purpose of the train script is to easily train and test a variety of models.
 
 ### Usage
+To run the script, with the virtual environment activated, run:
+> python train.py --model <models>
+
+Below are the list of pre-implemented plot creation options:
+- aapl_6_9_5: LSTM model on AAPL with a window size of 6, 9 features, and 5 labels.
+- aapl_5_5_5: LSTM model on AAPL with a window size of 5, 5 features, and 5 labels.
+- aapl_5_1_1: LSTM model on AAPL with a window size of 5, 1 features, and 1 labels.
+- aapl_20_9_5: LSTM model on AAPL with a window size of 20, 9 features, and 5 labels.
+- msft_6_9_5: LSTM model on MSFT with a window size of 6, 9 features, and 5 labels.
+
+Example command:
+> python train.py --model aapl_6_9_5
 
 ### Output
-
-
-
-
-
-
-
-This project consists of several scripts for data processing, model training, and visualization. Run them from the command line after activating the virtual environment.
-
-### process.py
-#### Description
-This script processes stock data, applies feature engineering (e.g., selecting features like volatility), splits data into train/test sets, and prepares it for model training (e.g., in LSTM-ready format). It saves processed data as NPZ files and optionally CSVs for verification.
-
-#### Inputs (Command-Line Arguments)
-- --name: Processed data name (required, string, e.g., "pca_scatter_plot")
-- --train_split: Train/test split ratio (required, float, e.g., 0.8)
-- --window_size: Sliding window size for time-series data (required, int, e.g., 10)
-- --features: List of base features (required, one or more strings, e.g., "volatility5"). Available features: [List your FEATURES constant here, e.g., open, high, low, close, volume, etc.]
-- --labels: List of target labels (required, one or more strings, e.g., "close_diff")
-- --stock: Stock ticker symbol (required, string, e.g., "AAPL" or "MSFT")
-- --csvs: Flag to generate additional CSVs for verification (optional, no value needed)
-
-Example command:
- python process.py --name pca_scatter_plot --train_split 0.8 --window_size 10 --features volatility5 --labels close_diff --stock AAPL --csvs 
-
-#### Outputs
-- NPZ files in processed/{name}/ (e.g., train.npz containing X and y arrays)
-- Pickle file: output_scaler.pkl for scaling labels
-- Optional CSVs: For manual verification of processed data
-
-### train.py
-#### Description
-This script trains predefined machine learning models (e.g., LSTM variants) on processed stock data. Models are configured for specific stocks, window sizes, features, and labels (e.g., AAPL with 6-window, 9 features, 5 labels). It uses a dictionary to map model names to training functions.
-
-#### Inputs (Command-Line Arguments)
-- --model: List of models to train (one or more, choices from predefined keys like "aapl_6_9_5", "aapl_5_5_5", etc.)
-
-Example command:
- python train.py --model aapl_6_9_5 msft_6_9_5 
-
-#### Outputs
-- Trained model files (e.g., in models/ directory, such as HDF5 or Pickle files)
-- Training logs or metrics (e.g., accuracy, loss curves saved as images or text files)
-- [Add specifics if your training functions output evaluation reports or predictions]
-
-### visualize.py
-#### Description
-This script generates various plots for data understanding, analysis, or reporting. It includes functions for stock value plots, PCA scatter plots (2D/3D with color-coding for price increase/decrease), ACF/PACF plots, and more. The PCA function supports multiple features by looping over them.
-
-#### Inputs (Command-Line Arguments)
-- --plot: List of plots to generate (one or more, choices like "stock_values", "pca_scatter", "acf_pacf")
-
-Example command:
- python visualize.py --plot pca_scatter acf_pacf 
-
-#### Outputs
-- Image files in graphs/ subdirectories (e.g., graphs/pca_increase_decrease/2d_volatility5.png, 3d_volatility5.png)
-- [For other plots: e.g., line charts for stock values, autocorrelation plots]
-
-## Output Explanation
-- Processed Data (from process.py): NPZ files contain X (input features, shaped as [samples, window_size, num_features]) and y (labels). Scaled using MinMaxScaler or similar; inverse transform to get real values.
-- Models (from train.py): Saved models can be loaded for inference. Metrics like MSE or accuracy are logged during training.
-- Visualizations (from visualize.py):
-  - PCA Scatter Plots: 2D/3D projections of features; red points indicate price decrease, green for increase.
-  - Stock Values: Time-series plots of stock prices.
-  - ACF/PACF: Autocorrelation plots for stationarity checks in time-series data.
-- Directories:
-  - processed/: Data files
-  - graphs/: Plot images
-  - models/: Trained models (if implemented)
-- Logs: Check console output or log files for errors/warnings.
-
-## Data Sources
-[Describe where data comes from, e.g., "Stock data fetched from Yahoo Finance API or local CSVs in data/ directory. Ensure API keys are set if needed."]
-
-## Methodology
-[Outline the approach: e.g., "Data is windowed for time-series, features like volatility are computed, PCA reduces dimensions, LSTM models predict price differences." Include equations or pseudocode if relevant.]
-
-## Results and Analysis
-[Placeholder for summarizing findings: e.g., "Model accuracy, PCA explained variance, etc. Include references to generated plots."]
-
-## Troubleshooting
-- ModuleNotFoundError: Ensure all dependencies are installed via requirements.txt.
-- File Not Found: Verify data CSVs exist and paths are correct.
-- Argument Errors: Use --help with each script for usage details.
-- Memory Issues: Reduce window_size or dataset size for large stocks.
-- [Add platform-specific issues, e.g., Windows path slashes.]
-
-## Contributing
-[If open for contributions: "Fork the repo, create a branch, submit a pull request." Otherwise: "This is a student project; contributions not expected."]
-
-## License
-[Choose one, e.g., MIT License. Add LICENSE file to repo.]
-
-## Acknowledgments
-[Thank mentors, libraries, or data providers, e.g., "Thanks to scikit-learn for PCA implementation."]
+All trained models are output to models/<name>
+A prediction graph is generated once training is complete showing the models performance when recursively applied, saved to graphs/results/
+Lastly, model details are printed to the terminal.
