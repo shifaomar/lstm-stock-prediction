@@ -20,6 +20,9 @@ This repository is the code for our term long CIS 4050 - Data Science project. T
 - Date
 - Table of Contents
 - Installation and Setup
+  - Prerequisites
+  - On Windows
+  - On Linux
 - process.py
   - Purpose
   - Usage
@@ -52,6 +55,8 @@ To set up the project environment:
 > pip install -r requirements.txt   
 
 ### On Linux
+Note that the below steps are untested.
+
 1. Create a virtual environment:
 > python3 -m venv .venv   
 2. Activate the virtual environment:
