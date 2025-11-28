@@ -160,5 +160,7 @@ Example command:
 
 ### Output
 All trained models are output to models/
+
 A prediction graph is generated once training is complete showing the models performance when recursively applied, saved to graphs/results/
+
 Lastly, model details are printed to the terminal.
