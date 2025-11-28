@@ -9,33 +9,20 @@ from typing import List
 
 
 SP_500_DATA_PATH = "data/S&P 500 stock data/all_stocks_5yr.csv"
-# STOCK_EXCHANGE_DATA_PATH = "data/Stock Exchange Data/indexData.csv" # not being used currently
+# STOCK_EXCHANGE_DATA_PATH = "data/Stock Exchange Data/indexData.csv" # not used
 
 
 
-# yea so essentially just mess around with the cli parameters to create the processed data of your dreams
-# --name is the name of the dataset output. Goes to processed/{NAME}/
-# 4 files are produced, train.npz, test.npz, input_scaler.pkl, output_scaler.pkl
-# --train_split is train/test split
-# --window_size is the number of previous days the model is looking at
-# --features are the features to include
-# --labels are the label columns
-# --stock is the stock to use from dataset
-
-# exampels:
-# python process.py --name test1 --train_split 0.8 --window_size 30 --features open high low close --labels close --stock AAPL
-# python process.py --name test2 --train_split 0.8 --window_size 10 --features log_return --labels log_return --stock AAL --csvs
-
-
-
+# all features available for selection
 FEATURES = ["open", "high", "low", "close", "volume", # base features
-            "ma5", "ma10", "ma20", "ewma5", # averages
-            "close_diff", "log_return", "close_open_diff", # differences
-            "volatility5", "volatility10", # volatility
-            "high_low_range", "volume_change", "rsi14"] # other ones
+            "ma5", "ma10", "ma20", "ewma5",            
+            "close_diff", "log_return", "close_open_diff", 
+            "volatility5", "volatility10",    
+            "high_low_range", "volume_change", "rsi14"]
 
 
 
+# simple main function for testing
 def main():
     args = parse_args()
     run(name=args.name, train_split=args.train_split, window_size=args.window_size, features=args.features,
@@ -44,6 +31,10 @@ def main():
 
 
 def parse_args():
+    '''
+    Parses command line arguments.
+    '''
+
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--name", type=str, required=True, help="Processed data name")
@@ -60,6 +51,11 @@ def parse_args():
 
 def run(name: str, train_split: float, window_size: int, features: List[str],
         labels: List[str], stock: str, csvs: bool = False):
+    '''
+    The main preprocessing function.
+    Preprocesses the data according to the input parameters and saves the result to an intermediate directory.
+    Output directory will have the provided name.
+    '''
 
     # get raw data
     data = pd.read_csv(SP_500_DATA_PATH)
@@ -87,12 +83,12 @@ def run(name: str, train_split: float, window_size: int, features: List[str],
 
     # fit input_scaler
     feature_data = train_df[features]
-    input_scaler = StandardScaler()
+    input_scaler = MinMaxScaler()
     input_scaler.fit(feature_data)
 
     # fit output_scaler
     label_data = train_df[labels]
-    output_scaler = StandardScaler()
+    output_scaler = MinMaxScaler()
     output_scaler.fit(label_data)
 
     # check for enough data
@@ -120,9 +116,11 @@ def run(name: str, train_split: float, window_size: int, features: List[str],
 
 
 
-# function to add additional features to df
 def add_features(df, additional_features):
-    
+    '''
+    Function to add all additional features to dataframe.
+    '''
+
     df = df.copy()
 
     # moving averages
@@ -169,23 +167,27 @@ def add_features(df, additional_features):
     
     # drop nans from rolling/shift operations
     df = df.dropna()
-
     return df
 
 
 
-# function to create samples from df
 def create_sequences(df, input_scaler, output_scaler, window_size, features, labels):
+    '''
+    Function to perform sliding window transformation from sequential data to train/test sampels.
+    '''
+
+    # get desired features and labels
     feature_data = df[features]
     label_data = df[labels]
 
+    # scale the data according to the input and output scalers
     feature_data = input_scaler.transform(feature_data)
     label_data = output_scaler.transform(label_data)
 
     X = []
     y = []
 
-    # make each sample = window, labels
+    # make each sample = (window, features), labels
     for i in range(len(df) - window_size):
         X.append(feature_data[i:i + window_size])
         y.append(label_data[i + window_size])
@@ -196,9 +198,12 @@ def create_sequences(df, input_scaler, output_scaler, window_size, features, lab
 
 
 
-# this is for verifying output
 def make_csvs(X, y, filepath):
-    
+    '''
+    Function to write preprocessed data to a csv file for verification.
+    Should not be used under normal use.
+    '''
+
     num_samples, window_size, num_features = X.shape
     num_labels = y.shape[1]
     
@@ -214,7 +219,7 @@ def make_csvs(X, y, filepath):
     X_flat = X.reshape(num_samples, window_size * num_features)
     data = np.hstack((X_flat, y))
     
-    # save to CSV
+    # save to csv
     df = pd.DataFrame(data, columns=columns)
     df.to_csv(filepath, index=False)
 
