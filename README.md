@@ -1,36 +1,37 @@
-# Stock Prediction Project
+# LSTM Stock Prediction 
 
 ## Project Overview
-[Provide a brief description of the project here. For example: This project involves processing stock market data, applying feature engineering (e.g., volatility calculations), performing dimensionality reduction with PCA, training machine learning models (e.g., LSTM-based), and generating visualizations for analysis. It focuses on stocks like AAPL and MSFT, with tools for data preparation, model training, and exploratory data analysis.]
+This repository is the code for our term long CIS 4050 - Data Science project. The goal is to use historical stock data to predict future stock movement. The is a associated paper that goes long with this repository. All data, sources, results, analysis, and otherwise can be found in the paper. This README simply contains general information and how to operate the three scripts found in the repository.
 
 ## Authors/Contributors
-- Student Name 1: [Your Name]
-- Student Name 2: [Your Name]
- - [Add more as needed]
+- Ben Hellinga
+- Shifa Sheikh
+- Muhammad Ali
+- Cooper Gidge
+- Derek Duong
 
 ## Date
-- Project Start Date: [e.g., October 2025]
+- Project Start Date: October 23 2025
 - Last Updated: November 28, 2025
- - [Other relevant dates, e.g., submission date]
 
 ## Table of Contents
 - Project Overview
 - Authors/Contributors
 - Date
-- Prerequisites
+- Table of Contents
 - Installation and Setup
-- Usage
-  - process.py
-  - train.py
-  - visualize.py
-- Output Explanation
-- Data Sources
-- Methodology
-- Results and Analysis
-- Troubleshooting
-- Contributing
-- License
-- Acknowledgments
+- process.py
+  - Purpose
+  - Usage
+  - Output
+- visualize.py
+  - Purpose
+  - Usage
+  - Output
+- train.py
+  - Purpose
+  - Usage
+  - Output
 
 ## Prerequisites
 - Python 3.8 or higher
@@ -41,23 +42,30 @@
 [If your project uses external data sources like Yahoo Finance API or local CSVs, mention them here.]
 
 ## Installation and Setup
+
+### Prerequisites
+- Python 3.8 or higher
+- Operating System: Tested on Windows. May work on macOS/Linux with minor adjustments.
+- Required libraries: Listed in requirements.txt
+- Data Files: Ensure data/S&P 500 stock data/all_stocks_5yr.csv exists
+
 To set up the project environment:
 
 ### On Windows
 1. Create a virtual environment:
-      python3 -m venv .venv   
+> python3 -m venv .venv   
 2. Activate the virtual environment:
-      .venv/Scripts/activate   
+> .venv/Scripts/activate   
 3. Install dependencies:
-      pip install -r requirements.txt   
+> pip install -r requirements.txt   
 
-### On macOS/Linux
+### On Linux
 1. Create a virtual environment:
-      python3 -m venv .venv   
+> python3 -m venv .venv   
 2. Activate the virtual environment:
-      source .venv/bin/activate   
+> source .venv/bin/activate   
 3. Install dependencies:
-      pip install -r requirements.txt   
+> pip install -r requirements.txt   
 
 [Deactivate the environment when done: deactivate]
 
