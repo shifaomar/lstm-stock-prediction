@@ -143,7 +143,7 @@ The purpose of the train script is to easily train and test a variety of models.
 To run the script, with the virtual environment activated, run:
 > python train.py --model args
 
-Below are the list of pre-implemented plot creation options:
+Below are the list of pre-implemented model options:
 - aapl_6_9_5: LSTM model on AAPL with a window size of 6, 9 features, and 5 labels.
 - aapl_5_5_5: LSTM model on AAPL with a window size of 5, 5 features, and 5 labels.
 - aapl_5_1_1: LSTM model on AAPL with a window size of 5, 1 features, and 1 labels.
