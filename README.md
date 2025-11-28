@@ -1,7 +1,7 @@
 # LSTM Stock Prediction 
 
 ## Project Overview
-This repository is the code for our term long CIS 4050 - Data Science project. The goal is to use historical stock data to predict future stock movement. The is a associated paper that goes long with this repository. All data, sources, results, analysis, and otherwise can be found in the paper. This README simply contains general information and how to operate the three scripts found in the repository.
+This repository is the code for our term long CIS 4020 - Data Science project. The goal is to use historical stock data to predict future stock movement. The is a associated paper that goes long with this repository. All data, sources, results, analysis, and otherwise can be found in the paper. This README simply contains general information and how to operate the three scripts found in the repository.
 
 ## Authors/Contributors
 - Ben Hellinga
