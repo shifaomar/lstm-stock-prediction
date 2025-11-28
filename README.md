@@ -33,14 +33,6 @@ This repository is the code for our term long CIS 4050 - Data Science project. T
   - Usage
   - Output
 
-## Prerequisites
-- Python 3.8 or higher
-- Operating System: Tested on Windows; may work on macOS/Linux with minor adjustments (e.g., virtual environment activation commands)
-- Required libraries: Listed in requirements.txt (e.g., numpy, pandas, matplotlib, scikit-learn, joblib, argparse)
-- Data Files: Stock data CSVs or APIs (e.g., for AAPL, MSFT) – ensure they are placed in the appropriate directory (e.g., data/)
-
-[If your project uses external data sources like Yahoo Finance API or local CSVs, mention them here.]
-
 ## Installation and Setup
 
 ### Prerequisites
@@ -67,11 +59,36 @@ To set up the project environment:
 3. Install dependencies:
 > pip install -r requirements.txt   
 
-[Deactivate the environment when done: deactivate]
+## process.py
 
-If you encounter issues with package installations, ensure your Python version matches the prerequisites. You may need to upgrade pip: pip install --upgrade pip.
+### Purpose
 
-## Usage
+### Usage
+
+### Output
+
+## visualize.py
+
+### Purpose
+
+### Usage
+
+### Output
+
+## train.py
+
+### Purpose
+
+### Usage
+
+### Output
+
+
+
+
+
+
+
 This project consists of several scripts for data processing, model training, and visualization. Run them from the command line after activating the virtual environment.
 
 ### process.py
